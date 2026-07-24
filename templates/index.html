@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎵 Music Ripper 9000</title>
+
+    <!-- Alpine.js for reactive frontend (no build step needed) -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.5/dist/cdn.min.js"></script>
+
+    <!-- Simple styling -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a1628 0%, #0d1f3c 50%, #0b2b4f 100%);
+            min-height: 100vh;
+            color: #d0e0ff;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 0 30px;
+        }
+
+        header h1 {
+            font-size: 3em;
+            background: linear-gradient(45deg, #3b82f6, #60a5fa, #93c5fd);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: #7b9bc2;
+            font-size: 1.1em;
+        }
+
+        /* Search Section */
+        .search-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .search-bar input {
+            flex: 1;
+            padding: 15px 20px;
+            border-radius: 12px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            background: rgba(0, 0, 0, 0.3);
+            color: white;
+            font-size: 1.1em;
+            transition: all 0.3s ease;
+        }
+
+        .search-bar input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+        }
+
+        .search-bar button {
+            padding: 15px 30px;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(45deg, #3b82f6, #60a5fa);
+            color: white;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .search-bar button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(59, 130, 246, 0.4);
+        }
+
+        /* Browse Categories */
+        .browse-section h3 {
+            margin-bottom: 12px;
+            color: #7b9bc2;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .genre-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .genre-chip {
+            padding: 10px 20px;
+            border-radius: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.05);
+            color: #b0c9e0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.95em;
+            white-space: nowrap;
+        }
+
+        .genre-chip:hover {
+            background: rgba(59, 130, 246, 0.2);
+            border-color: #3b82f6;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .genre-chip.active {
+            background: #3b82f6;
+            border-color: #3b82f6;
+            color: white;
+        }
+
+        /* Results Section */
+        .results-section {
+            margin-top: 20px;
+        }
+
+        .results-header {
+            margin-bottom: 20px;
+            color: #7b9bc2;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #7b9bc2;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-top: 4px solid #3b82f6;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Song Cards */
+        .song-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .song-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.3s ease;
+        }
+
+        .song-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .song-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .song-title {
+            font-size: 1.1em;
+            font-weight: 600;
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .song-duration {
+            font-size: 0.85em;
+            color: #5a7a9e;
+        }
+
+        .song-actions {
+            display: flex;
+            gap: 8px;
+            margin-left: 15px;
+        }
+
+        .btn {
+            padding: 10px 18px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 0.9em;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .btn-stream {
+            background: rgba(59, 130, 246, 0.2);
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-stream:hover {
+            background: rgba(59, 130, 246, 0.3);
+            transform: translateY(-1px);
+        }
+
+        .btn-download {
+            background: rgba(37, 99, 235, 0.2);
+            color: #3b82f6;
+            border: 1px solid rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-download:hover {
+            background: rgba(37, 99, 235, 0.3);
+            transform: translateY(-1px);
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: #5a7a9e;
+            font-size: 1.1em;
+        }
+
+        /* Audio Player Modal */
+        .player-modal {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(10, 22, 40, 0.95);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .player-modal.show {
+            transform: translateY(0);
+        }
+
+        .player-content {
+            max-width: 900px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .player-content audio {
+            flex: 1;
+            max-width: 600px;
+        }
+
+        .btn-close-player {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .btn-close-player:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 2em;
+            }
+
+            .song-card {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .song-actions {
+                margin-left: 0;
+                width: 100%;
+            }
+
+            .btn {
+                flex: 1;
+                text-align: center;
+            }
+
+            .player-content {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .player-content audio {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" x-data="musicRipperApp()">
+
+        <!-- Header -->
+        <header>
+            <h1>🎵 Music Ripper 9000</h1>
+            <p>Search, Stream & Download Your Favorite Music</p>
+        </header>
+
+        <!-- Search & Browse Section -->
+        <div class="search-section">
+            <!-- Search Bar -->
+            <div class="search-bar">
+                <input
+                    type="text"
+                    x-model="searchQuery"
+                    @keyup.enter="doSearch(searchQuery)"
+                    placeholder="Search for songs, artists, or albums..."
+                >
+                <button @click="doSearch(searchQuery)">
+                    🔍 Search
+                </button>
+            </div>
+
+            <!-- Browse by Genre -->
+            <div class="browse-section">
+                <h3>🎧 Browse by Mood & Genre</h3>
+                <div class="genre-chips">
+                    <button
+                        class="genre-chip"
+                        :class="{ 'active': activeGenre === 'lofi hip hop mix' }"
+                        @click="browseGenre('lofi hip hop mix')"
+                    >
+                        🌿 Lofi Chill
+                    </button>
+                    <button
+                        class="genre-chip"
+                        :class="{ 'active': activeGenre === 'workout motivation music 2024' }"
+                        @click="browseGenre('workout motivation music 2024')"
+                    >
+                        💪 Workout
+                    </button>
+                    <button
+                        class="genre-chip"
+                        :class="{ 'active': activeGenre === 'top hits 2024 popular songs' }"
+                        @click="browseGenre('top hits 2024 popular songs')"
+                    >
+                        🏆 Top Hits
+                    </button>
+                    <button
+                        class="genre-chip"
+                        :class="{ 'active': activeGenre === 'jazz instrumental music' }"
+                        @click="browseGenre('jazz instrumental music')"
+                    >
+                        🎷 Jazz
+                    </button>
+                    <button
+                        class="genre-chip"
+                        :class="{ 'active': activeGenre === 'classical music best' }"
+                        @click="browseGenre('classical music best')"
+                    >
+                        🎻 Classical
+                    </button>
+                    <button
+                        class="genre-chip"
+                        :class="{ 'active': activeGenre === 'electronic music mix 2024' }"
+                        @click="browseGenre('electronic music mix 2024')"
+                    >
+                        ⚡ Electronic
+                    </button>
+                    <button
+                        class="genre-chip"
+                        :class="{ 'active': activeGenre === 'acoustic covers popular' }"
+                        @click="browseGenre('acoustic covers popular')"
+                    >
+                        🎸 Acoustic
+                    </button>
+                    <button
+                        class="genre-chip"
+                        :class="{ 'active': activeGenre === 'rap hip hop 2024' }"
+                        @click="browseGenre('rap hip hop 2024')"
+                    >
+                        🎤 Hip Hop
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="results-section">
+            <!-- Loading State -->
+            <div class="loading" x-show="isLoading">
+                <div class="spinner"></div>
+                <p style="margin-top: 15px;">Searching for the best tracks...</p>
+            </div>
+
+            <!-- Results Header -->
+            <div class="results-header" x-show="currentQuery && !isLoading">
+                <span x-text="'Results for: ' + currentQuery"></span>
+                <span style="margin-left: 10px; color: #e94560;" x-text="'(' + results.length + ' tracks)'"></span>
+            </div>
+
+            <!-- Song List -->
+            <div class="song-list" x-show="results.length > 0 && !isLoading">
+                <template x-for="song in results" :key="song.id">
+                    <div class="song-card">
+                        <div class="song-info">
+                            <div class="song-title" x-text="song.title"></div>
+                            <div class="song-duration" x-text="song.duration"></div>
+                        </div>
+                        <div class="song-actions">
+                            <button
+                                class="btn btn-stream"
+                                @click="streamSong(song.id, song.title)"
+                            >
+                                ▶ Stream
+                            </button>
+                            <button
+                                class="btn btn-download"
+                                @click="downloadSong(song.id, song.title)"
+                            >
+                                ⬇ Download MP3
+                            </button>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <!-- No Results -->
+            <div class="no-results" x-show="results.length === 0 && currentQuery && !isLoading">
+                <p>😕 No results found for "<span x-text="currentQuery"></span>"</p>
+                <p style="margin-top: 10px; font-size: 0.9em;">Try a different search term or browse a genre above</p>
+            </div>
+        </div>
+
+        <!-- Audio Player Modal -->
+    <!-- Improved Audio Player Modal -->
+    <div class="player-modal" :class="{ 'show': showPlayer }">
+        <div class="player-content">
+            <!-- Now Playing Info -->
+            <div class="now-playing">
+                <div class="now-playing-text">
+                    <div class="now-playing-title" x-text="currentTrack"></div>
+                </div>
+            </div>
+            
+            <!-- Larger Audio Player -->
+            <audio :src="streamUrl" controls autoplay x-show="streamUrl" class="custom-audio"></audio>
+            
+            <!-- Close Button -->
+            <button class="btn-close-player" @click="closePlayer()">
+                ✕
+            </button>
+        </div>
+    </div>
+
+    </div>
+
+    <!-- Alpine.js App Logic -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+</body>
+</html>
